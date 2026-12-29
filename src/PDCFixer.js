@@ -509,7 +509,7 @@ function op(label, f) {                       // test builds: time one Live call
 function dlog(msg) {
   if (!DIAG_STEPS) return;
   try {
-    const f = new File("/private/tmp/pdcfixer-diag.txt", "write");
+    const f = new File((/^([A-Za-z]:|\/)\//.test(myFolder()) ? myFolder() : "/private/tmp/") + "pdcfixer-diag.txt", "write");
     if (f.isopen) { f.position = f.eof; f.writeline(new Date().toISOString() + " " + msg); f.close(); }
   } catch (e) {}
 }
@@ -1945,8 +1945,10 @@ let PROBE_B64 = "";
 const PROBE_FILE = "PDC Probe.amxd";      // the build adds the version
 let strays = [];            // probes that turned up after their test was given up
 let loading = null;         // { need, got, conts, known, was } from opening the file until the probes answer
+// Windows paths can come with backslashes: use forward slashes. A Mac name may hold a real backslash, so leave those
+const slashes = p => /^([A-Za-z]:)?\\|^[A-Za-z]:\//.test(p) ? p.replace(/\\/g, "/") : p;
 function myFolder() {
-  try { const p = String(patcher.filepath || ""), i = p.lastIndexOf("/"); return i > 0 ? p.slice(0, i + 1) : ""; } catch (e) { return ""; }
+  try { const p = slashes(String(patcher.filepath || "")), i = p.lastIndexOf("/"); return i > 0 ? p.slice(0, i + 1) : ""; } catch (e) { return ""; }
 }
 const canLoad = () => !!PROBE_B64 && !!myFolder();
 function unbase64(s) {
@@ -1970,8 +1972,10 @@ function probeFile() {
   f.eof = f.position; f.close();
   return path;
 }
-// Max writes "Disk:/folder/file" on a Mac and "C:/folder/file" on Windows
+// Max writes "Disk:/folder/file" on a Mac and "C:/folder/file" on Windows ("//server/share/file" on a network drive)
 function fileUrl(p) {
+  p = slashes(p);
+  if (/^\/\/[^/]/.test(p)) return "file:" + encodeURI(p).replace(/#/g, "%23").replace(/\?/g, "%3F");
   const mac = /^([^/:]+):(\/.*)$/.exec(p);
   const full = mac && mac[1].length > 1 ? "/Volumes/" + mac[1] + mac[2] : p[0] === "/" ? p : "/" + p;
   return "file://" + encodeURI(full).replace(/#/g, "%23").replace(/\?/g, "%3F");

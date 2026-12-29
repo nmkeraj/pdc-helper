@@ -22,7 +22,9 @@ ARGS = [a for a in sys.argv[1:] if a.startswith("--")]
 DIAG = "--diag" in ARGS
 RELEASE = "--release" in ARGS
 INSTALL = "--install" in ARGS
-USER_LIBRARY = "/Volumes/AbletonSSD/Ableton/UserLibrary/User Library"
+# Live's default place on Windows and Mac; set ABLETON_USER_LIBRARY if yours is somewhere else
+USER_LIBRARY = os.environ.get("ABLETON_USER_LIBRARY") or os.path.join(
+    os.path.expanduser("~"), "Documents" if os.name == "nt" else "Music", "Ableton", "User Library")
 TEST = "--test" in ARGS
 NAME = "PDC Helper"
 if DIAG + RELEASE + TEST != 1: sys.exit(__doc__)
@@ -81,6 +83,7 @@ if RELEASE:
     print("wrote", zpath)
 
 if INSTALL:
+    if not os.path.isdir(USER_LIBRARY): sys.exit("No User Library at " + USER_LIBRARY + ". Set ABLETON_USER_LIBRARY to its folder.")
     dest = os.path.join(USER_LIBRARY, name)
     shutil.copyfile(out, dest)
     print("installed", dest)

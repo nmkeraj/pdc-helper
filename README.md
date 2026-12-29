@@ -4,6 +4,16 @@ PDC Helper finds tempo-synced effects that run early because a plug-in ahead of 
 
 PDC Helper is the new name of PDC Fixer.
 
+## About this Windows version
+
+A modified copy of [johnnybirdman/pdc-helper](https://github.com/johnnybirdman/pdc-helper) 0.5.0, prepared for Windows. **It hasn’t been tried in Live on Windows yet**, so use a copy of your Set.
+
+* The timing correction is unchanged: it had no Mac-only code.
+* **Test this** now accepts Windows paths with backslashes and network drives.
+* The test-build log is written next to the device on Windows.
+* `build_amxd.py --install` finds Live’s default User Library. Set `ABLETON_USER_LIBRARY` if yours is elsewhere.
+* If **Test this** can’t load its probes, drag the `PDC Probe` file (saved next to PDC Helper) onto a spare track twice and try again.
+
 ## Quick start
 
 1. Open a copy of your Live Set and keep Live’s Delay Compensation on.
